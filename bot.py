@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -59,19 +60,20 @@ def target_weights(ret7: dict[str, float], funding8h: dict[str, float]) -> dict[
 
 
 def http_json(url: str, key: str | None = None, payload: dict | None = None) -> dict:
-    data = None if payload is None else json.dumps(payload).encode()
-    headers = {"Accept": "application/json", "User-Agent": "quiet-carry-perps/1.0"}
+    # curl subprocess: urllib reads to this host drop connections here.
+    cmd = ["curl", "-sS", "-m", "30", "-H", "Accept: application/json",
+           "-H", "User-Agent: quiet-carry-perps/1.0", "-w", "\n%{http_code}"]
     if key:
-        headers["Authorization"] = f"Bearer {key}"
-    if data:
-        headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers,
-                                 method="POST" if data else "GET")
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode())
-    except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"{exc.code} {exc.read().decode()[:400]}") from exc
+        cmd += ["-H", f"Authorization: Bearer {key}"]
+    if payload is not None:
+        cmd += ["-X", "POST", "-H", "Content-Type: application/json",
+                "-d", json.dumps(payload)]
+    cmd.append(url)
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=40)
+    body, _, code = out.stdout.rpartition("\n")
+    if code not in ("200", "201", "202"):
+        raise RuntimeError(f"{code} {body[:400]} {out.stderr[:200]}")
+    return json.loads(body)
 
 
 def fetch_prices() -> tuple[dict[str, float], dict[str, float]]:
