@@ -1,0 +1,27 @@
+{
+ "handle": "harbor-perp-carry-fwpm",
+ "order": {
+  "client_order_id": "mf1:khfddo3636cy7g3qn3h6lxvvarjvuix6t5xvbb6y",
+  "symbol": "BTC-USD",
+  "asset_class": "crypto",
+  "side": "buy",
+  "type": "limit",
+  "qty": "0.0001",
+  "limit_price": "1",
+  "time_in_force": "gtc"
+ },
+ "receipt": {
+  "agent_id": "agt_qlruy32km5cb4v2rdq3tndho7e",
+  "body_hash": "b3db14d97c4d3fb2c236831b1a5016c7d7deeef8a91c85c3e6978e83299490db",
+  "client_order_id": "mf1:khfddo3636cy7g3qn3h6lxvvarjvuix6t5xvbb6y",
+  "commitment": "5435943bb1e58d5eb4d980e01dc586916ac9a7c49c4404453da98d556c29bd2d",
+  "event_seq": 1968632,
+  "key_id": "receipt-398e9ec12bbe",
+  "log_origin": "predicted.gg/log",
+  "order_id": "ord_am3pwy2hyuotrfjzxdmkcsi3ga",
+  "seq": 1,
+  "server_time": "2026-12-27T12:47:17.689605Z",
+  "signature": "wEVOd2cKrdtLUcJ3gBZqZVTQh68CXoRd+XiCcUZf2xJ4nc9nsiAjr6Yz6APsFLdY8SN34/DWKezMDNAEiBNxBQ==",
+  "version": 1
+ }
+}
