@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
@@ -66,8 +67,11 @@ def http_json(url: str, key: str | None = None, payload: dict | None = None) -> 
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, headers=headers,
                                  method="POST" if data else "GET")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"{exc.code} {exc.read().decode()[:400]}") from exc
 
 
 def fetch_prices() -> tuple[dict[str, float], dict[str, float]]:
@@ -142,7 +146,7 @@ class Bot:
             "asset_class": "crypto",
             "side": side,
             "type": "market",
-            "qty": f"{qty:.8f}".rstrip("0").rstrip("."),
+            "qty": f"{round(qty, 5):.5f}".rstrip("0").rstrip("."),
             "time_in_force": "gtc",
         }
         if self.dry:
