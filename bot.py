@@ -125,7 +125,7 @@ class Bot:
 
     def positions(self) -> dict[str, float]:
         raw = http_json(f"{API}/v1/positions", self.key)
-        rows = raw.get("positions", raw) if isinstance(raw, dict) else raw
+        rows = raw.get("items", raw.get("positions", [])) if isinstance(raw, dict) else raw
         out: dict[str, float] = {}
         for p in rows or []:
             sym = str(p.get("symbol", ""))
