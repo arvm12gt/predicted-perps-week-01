@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 
 API = os.environ.get("PREDICTED_API_URL", "https://predicted.gg").rstrip("/")
 ASSETS = ["BTC", "ETH", "SOL"]
+QTY_DECIMALS = {"BTC": 5, "ETH": 4, "SOL": 2}  # venue qty increments
 PER_ASSET_CAP = 0.014
 GROSS_CAP = 0.036
 DEADBAND = 0.003
@@ -148,7 +149,7 @@ class Bot:
             "asset_class": "crypto",
             "side": side,
             "type": "market",
-            "qty": f"{round(qty, 5):.5f}".rstrip("0").rstrip("."),
+            "qty": f"{round(qty, QTY_DECIMALS[asset]):.{QTY_DECIMALS[asset]}f}".rstrip("0").rstrip("."),
             "time_in_force": "gtc",
         }
         if self.dry:
